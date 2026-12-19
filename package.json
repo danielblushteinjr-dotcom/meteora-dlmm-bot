@@ -1,0 +1,26 @@
+{
+  "name": "meteora-dlmm-bot",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Inspect and manage existing Meteora DLMM positions on Solana from a local Windows dashboard.",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "setup": "node scripts/local.mjs setup",
+    "start": "node scripts/local.mjs dashboard",
+    "wallet:connect": "node scripts/local.mjs connect",
+    "check": "node scripts/local.mjs check",
+    "stop": "node scripts/local.mjs stop",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@meteora-ag/dlmm": "1.9.14",
+    "@solana/kit": "8.0.0",
+    "@solana/spl-token": "0.4.15",
+    "@solana/web3.js": "1.98.4",
+    "bn.js": "5.2.5",
+    "bs58": "6.0.0"
+  }
+}

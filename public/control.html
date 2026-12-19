@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Meteora bot</title>
+    <link rel="stylesheet" href="/control.css">
+    <script src="/control.js" defer></script>
+  </head>
+  <body>
+    <main class="app">
+      <header class="page-header">
+        <div>
+          <p class="eyebrow">LOCAL CONTROLS</p>
+          <h1>Meteora bot</h1>
+          <p id="pair-title" class="subtitle">Meteora DLMM</p>
+        </div>
+        <a id="pool-link" class="pool-link" target="_blank" rel="noopener noreferrer" hidden>Open pool <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <section class="card controls" aria-label="Bot controls">
+        <div class="status-row">
+          <div>
+            <p class="field-label">Bot status</p>
+            <div id="status" class="status" data-state="checking" role="status" aria-live="polite">
+              <span class="status-dot" aria-hidden="true"></span>
+              <span id="status-label">Checking…</span>
+            </div>
+          </div>
+          <span id="checked-at" class="checked-at"></span>
+        </div>
+
+        <p id="status-detail" class="status-detail">Connecting to the local controls.</p>
+        <p id="watch-only" class="notice" hidden>Public address only. You can review positions and settings. Live trading requires a signing wallet on this computer.</p>
+        <div class="button-row">
+          <button id="start-button" class="button button-start" type="button" disabled>Start Bot</button>
+          <button id="stop-button" class="button button-stop" type="button" disabled>Stop Bot</button>
+        </div>
+        <p id="request-message" class="notice" role="alert" hidden></p>
+        <p id="reserve-warning" class="notice" role="alert" hidden></p>
+        <p class="stop-note">Stopping leaves your LP positions open.</p>
+      </section>
+
+      <section class="card wallet-picker" aria-label="Select wallet positions">
+        <div class="picker-heading"><div><h2>Your LP positions</h2><p class="setting-detail">Select up to three distinct LP positions. Two positions can share the same pool and use different strategies.</p></div><button id="positions-refresh" class="button button-save" type="button" disabled>Refresh positions</button></div>
+        <div id="positions-list" class="positions-list"><p class="setting-detail">Refresh to find positions owned by the connected wallet.</p></div>
+        <p id="positions-count" class="setting-detail"></p>
+        <button id="portfolio-save" class="button button-save" type="button" disabled>Save selected positions</button>
+        <p id="positions-feedback" class="setting-detail" role="status" aria-live="polite"></p>
+        <p class="setting-detail">Each position uses only its own funds. Automatic fee handling is OFF by default; the current policy is shown below. Spare wallet tokens are never deposited; native SOL pays gas and rent above the reserve. Saving does not start trading.</p>
+      </section>
+      <section id="portfolio-summary" class="card" aria-label="Position tabs" hidden><h2>Position strategies</h2><div id="position-tabs" class="position-tabs" role="tablist" aria-label="LP position tabs"></div><div id="position-tab-selectors"></div><p id="active-mode-default-detail" class="setting-detail">Newly selected positions default to Active-bin mode ON. A saved OFF choice stays OFF when you refresh or restart the bot.</p><p id="edge-mode-default-detail" class="setting-detail">One automatic mode per position: turning Active-bin or Edge-range ON turns the other OFF. With both OFF, the bot uses adjacent-bin management. Edge-range defaults to OFF with 5 bins, targets equal current dollar value per bin and recenters the whole range at the outer 20% using the active price after its balancing conversion, keeping the same total bin count.</p><p id="edge-swap-tolerance" class="setting-detail">Exact swap quotes</p><div id="portfolio-statuses"></div></section>
+
+      <section class="card pool-picker" aria-label="Choose a pool and position">
+        <details><summary>Or load one pool manually</summary>
+        <label for="pool-input" class="field-label">Meteora DLMM pool URL or address</label>
+        <div class="pool-input-row">
+          <input id="pool-input" type="text" maxlength="512" placeholder="https://www.meteora.ag/dlmm/…" autocomplete="off" spellcheck="false" aria-describedby="pool-help" disabled>
+          <button id="pool-load" class="button button-save" type="button" disabled>Load positions</button>
+        </div>
+        <p id="pool-help" class="setting-detail">Open a position manually in Meteora, then load its pool here while the bot is stopped.</p>
+        <div id="pool-preview" class="pool-preview" hidden>
+          <p id="pool-preview-label" class="action-label"></p>
+          <details class="token-details"><summary>Verified token details</summary><p id="preview-x-details"></p><p id="preview-y-details"></p></details>
+          <label for="position-select" class="field-label">Position owned by this wallet</label>
+          <select id="position-select" class="position-select" disabled><option value="">Choose a position</option></select>
+          <p id="pool-policy-preview" class="setting-detail"></p>
+          <button id="pool-save" class="button button-save" type="button" disabled>Save pool selection</button>
+        </div>
+        <p id="pool-feedback" class="setting-detail" role="status" aria-live="polite"></p>
+        <p class="setting-detail">Saving leaves existing LP positions open and does not start the bot.</p>
+        </details>
+      </section>
+
+      <section class="card" aria-label="Wallet and bot settings">
+        <dl class="settings">
+          <div class="setting setting-wide">
+            <dt>Wallet</dt>
+            <dd id="wallet-address" class="address">Loading…</dd>
+          </div>
+          <div id="single-pool-setting" class="setting setting-wide">
+            <dt>Selected pool</dt>
+            <dd id="selected-pool-address" class="address">Loading…</dd>
+            <dd><details class="token-details"><summary>Selected token details</summary><p id="selected-x-details"></p><p id="selected-y-details"></p></details></dd>
+          </div>
+          <div id="single-position-setting" class="setting setting-wide">
+            <dt>LP position</dt>
+            <dd id="position-address" class="address">Loading…</dd>
+          </div>
+          <div class="setting">
+            <dt>SOL reserve</dt>
+            <dd id="reserve-value">Loading…</dd>
+            <dd id="native-balance" class="setting-detail"></dd>
+          </div>
+          <div id="legacy-bins-value" class="setting">
+            <dt id="bins-title">Active / adjacent target</dt>
+            <dd id="bins-value">Loading…</dd>
+          </div>
+          <div id="legacy-bins-editor" class="setting setting-wide">
+            <dt><label for="bins-select">Change Active / adjacent bins</label></dt>
+            <dd>
+              <div class="bin-controls">
+                <select id="bins-select" aria-describedby="bins-help bins-policy bins-feedback" disabled>
+                  <option value="1">1 bin</option>
+                  <option value="2" selected>2 bins</option>
+                  <option value="3">3 bins</option>
+                  <option value="4">4 bins</option>
+                  <option value="5">5 bins</option>
+                  <option value="10">10 bins</option>
+                  <option value="15">15 bins</option>
+                  <option value="20">20 bins</option>
+                  <option value="25">25 bins</option>
+                  <option value="30">30 bins</option>
+                  <option value="35">35 bins</option>
+                  <option value="40">40 bins</option>
+                  <option value="45">45 bins</option>
+                  <option value="50">50 bins</option>
+                  <option value="55">55 bins</option>
+                  <option value="60">60 bins</option>
+                  <option value="65">65 bins</option>
+                  <option value="70">70 bins</option>
+                  <option value="75">75 bins</option>
+                  <option value="80">80 bins</option>
+                  <option value="85">85 bins</option>
+                  <option value="90">90 bins</option>
+                  <option value="95">95 bins</option>
+                  <option value="100">100 bins</option>
+                </select>
+                <button id="bins-save" class="button button-save" type="button" disabled>Save bin setting</button>
+              </div>
+              <p id="bins-help" class="setting-detail">Checking whether the setting can be changed.</p>
+              <p id="bins-policy" class="setting-detail"></p>
+              <p id="bins-feedback" class="setting-detail bin-feedback" role="status" aria-live="polite"></p>
+            </dd>
+          </div>
+          <div class="setting setting-wide">
+            <dt>Funds used</dt>
+            <dd id="funding-value">Loading…</dd>
+            <dd id="funding-detail" class="setting-detail">The SOL reserve stays protected; costs use an operating allowance.</dd>
+          </div>
+          <div class="setting setting-wide">
+            <dt>Auto-compound</dt>
+            <dd id="compound-value">Loading…</dd>
+            <dd id="compound-detail" class="setting-detail">Loading the saved compounding policy…</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card activity" aria-label="Latest bot action">
+        <div>
+          <p class="field-label">Last action</p>
+          <p id="last-action" class="action-label">Waiting for status</p>
+          <time id="last-action-time" class="action-time"></time>
+        </div>
+        <a id="transaction-link" class="transaction-link" target="_blank" rel="noopener noreferrer" hidden>View transaction <span aria-hidden="true">↗</span></a>
+      </section>
+
+      <footer>Keep this computer awake and connected while the bot runs.</footer>
+      <noscript><p class="notice">Enable JavaScript to use the local Start and Stop controls.</p></noscript>
+    </main>
+  </body>
+</html>
